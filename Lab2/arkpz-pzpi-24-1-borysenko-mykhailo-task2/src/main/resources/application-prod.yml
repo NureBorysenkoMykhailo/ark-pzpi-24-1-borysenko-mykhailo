@@ -1,0 +1,6 @@
+# Activate with SPRING_PROFILES_ACTIVE=prod: one JSON document per log line
+# (Elastic Common Schema), including the MDC key "requestId".
+logging:
+  structured:
+    format:
+      console: ecs

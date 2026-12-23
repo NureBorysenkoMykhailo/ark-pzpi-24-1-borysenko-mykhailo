@@ -1,0 +1,1633 @@
+openapi: 3.0.3
+info:
+  title: GeoPass API
+  version: 0.2.0
+  description: REST API of the GeoPass system. Errors use application/problem+json;
+    messages follow Accept-Language (uk, en).
+servers:
+- url: http://localhost:8080
+security:
+- bearer: []
+paths:
+  /api/v1/auth/register:
+    post:
+      summary: Register an account
+      tags:
+      - auth
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '401':
+          description: Invalid credentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      security: []
+  /api/v1/auth/login:
+    post:
+      summary: Sign in
+      tags:
+      - auth
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '401':
+          description: Invalid credentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      security: []
+  /api/v1/users:
+    get:
+      summary: List users
+      tags:
+      - users
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+  /api/v1/users/{id}/role:
+    patch:
+      summary: Change a user role
+      tags:
+      - users
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/origin-places:
+    get:
+      summary: List places of origin
+      tags:
+      - origin-places
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Place'
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+    post:
+      summary: Create a place of origin
+      tags:
+      - origin-places
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Place'
+  /api/v1/sample-types:
+    get:
+      summary: List sample types
+      tags:
+      - sample-types
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SampleType'
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+    post:
+      summary: Create a sample type
+      tags:
+      - sample-types
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SampleType'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SampleType'
+  /api/v1/batches:
+    get:
+      summary: List batches
+      tags:
+      - batches
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Batch'
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+    post:
+      summary: Create a batch
+      tags:
+      - batches
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Batch'
+  /api/v1/batches/{id}:
+    get:
+      summary: Get a batch
+      tags:
+      - batches
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/samples:
+    get:
+      summary: Search samples
+      tags:
+      - samples
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: state
+        in: query
+        schema:
+          type: string
+      - name: batchId
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      - name: sort
+        in: query
+        schema:
+          type: string
+    post:
+      summary: Register a sample
+      tags:
+      - samples
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sample'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SampleRequest'
+  /api/v1/samples/{id}:
+    get:
+      summary: Get a sample passport
+      tags:
+      - samples
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sample'
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Edit a sample passport
+      tags:
+      - samples
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sample'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SampleUpdate'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/samples/{id}/tag:
+    post:
+      summary: Attach a tag
+      tags:
+      - samples
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sample'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagRequest'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/samples/{id}/operations:
+    post:
+      summary: Store or write off a sample
+      tags:
+      - samples
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sample'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationRequest'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Get the operation journal
+      tags:
+      - samples
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Operation'
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/samples/{id}/measurements:
+    get:
+      summary: Get the latest measurements
+      tags:
+      - samples
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Measurement'
+        '404':
+          description: Not found
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/devices:
+    post:
+      summary: Register a device
+      tags:
+      - devices
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceResponse'
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '401':
+          description: Missing, invalid or expired token
+        '403':
+          description: The role does not allow this operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRequest'
+  /api/v1/measurements:
+    post:
+      summary: Send a measurement packet
+      tags:
+      - measurements
+      responses:
+        '201':
+          description: Success
+        '400':
+          description: Invalid request
+        '409':
+          description: Conflict of data, version or state
+        '404':
+          description: Not found
+        '200':
+          description: Duplicate packet, nothing stored
+        '401':
+          description: Unknown device or wrong key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeasurementRequest'
+      security: []
+      parameters:
+      - name: X-Device-Serial
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-Device-Key
+        in: header
+        required: true
+        schema:
+          type: string
+  /api/v1/batches/{id}/balance:
+    get:
+      summary: Calculate batch mass balance using latest sample measurements
+      description: lossTolerance is a fraction; 0.01 means 1 percent. Incomplete balances have no delta or discrepancy flag.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Balance result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchBalance'
+        '401':
+          description: Missing, invalid or expired token
+        '404':
+          description: Batch not found
+  /api/v1/batches/{id}/balance/explanations:
+    post:
+      summary: Record a curator explanation for a discrepant batch
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchExplanationRequest'
+      responses:
+        '200':
+          description: Updated balance and explanation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchBalance'
+        '403':
+          description: Curator or administrator required
+        '409':
+          description: Batch is incomplete or has no discrepancy
+  /api/v1/samples/{id}/moisture:
+    get:
+      summary: List moisture records for a sample
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Moisture history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MoistureRecord'
+    post:
+      summary: Record wet/dry mass and calculate moisture (CURATOR)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoistureRequest'
+      responses:
+        '201':
+          description: Moisture record created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoistureRecord'
+        '400':
+          description: Invalid wet/dry mass pair
+        '403':
+          description: Curator or administrator required
+  /api/v1/moisture/dry-mass:
+    post:
+      summary: Calculate dry mass from wet mass and moisture percentage (CURATOR)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DryMassRequest'
+      responses:
+        '200':
+          description: Dry mass in grams
+          content:
+            application/json:
+              schema:
+                type: number
+        '403':
+          description: Curator or administrator required
+  /api/v1/samples/compare:
+    get:
+      summary: Compare two samples by latest mass, moisture, and storage conditions
+      parameters:
+      - name: firstSampleId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: secondSampleId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Comparison
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SampleComparison'
+        '404':
+          description: Sample not found
+  /api/v1/samples/{id}/storage-violations:
+    get:
+      summary: List storage-condition violation episodes for a sample
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Violation episodes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StorageViolation'
+  /api/v1/measurements/aggregates:
+    get:
+      summary: Get UTC daily measurement aggregates by sample and batch
+      description: The interval is [from,to), limited to 366 days. Provide sampleId and/or batchId to filter.
+      parameters:
+      - name: sampleId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: batchId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: Daily aggregates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MeasurementAggregate'
+  /api/v1/admin/audit:
+    get:
+      summary: List audit events (ADMIN)
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: size
+        in: query
+        schema:
+          type: integer
+          default: 50
+      responses:
+        '200':
+          description: Paged audit events
+        '403':
+          description: Administrator required
+  /api/v1/admin/settings:
+    get:
+      summary: Read system settings (ADMIN)
+      responses:
+        '200':
+          description: Current default tolerance and violation duration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemSettings'
+        '403':
+          description: Administrator required
+    put:
+      summary: Update system settings (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemSettingsRequest'
+      responses:
+        '200':
+          description: Updated settings
+        '400':
+          description: Invalid settings
+        '403':
+          description: Administrator required
+  /api/v1/admin/exports:
+    get:
+      summary: Export non-secret data and settings as JSON or CSV (ADMIN)
+      parameters:
+      - name: format
+        in: query
+        schema:
+          type: string
+          enum: [json, csv]
+          default: json
+      responses:
+        '200':
+          description: Archive; password hashes and device keys are omitted
+        '403':
+          description: Administrator required
+  /api/v1/admin/imports:
+    post:
+      summary: Validate and transactionally import a JSON or CSV archive (ADMIN)
+      description: Requires confirmed=true. User accounts and credentials are not overwritten; restored devices absent locally are disabled until key rotation.
+      parameters:
+      - name: format
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [json, csv]
+      - name: confirmed
+        in: query
+        required: true
+        schema:
+          type: boolean
+          enum: [true]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataArchive'
+          text/csv:
+            schema:
+              type: string
+      responses:
+        '200':
+          description: Import completed
+        '400':
+          description: Archive invalid, too large, or confirmation missing
+        '409':
+          description: Existing account/device identity conflict
+        '403':
+          description: Administrator required
+  /api/v1/admin/backups:
+    get:
+      summary: List persisted backups without archive contents (ADMIN)
+      responses:
+        '200':
+          description: Backup metadata
+    post:
+      summary: Create a persisted non-secret backup (ADMIN)
+      responses:
+        '201':
+          description: Backup metadata
+  /api/v1/admin/backups/{id}/restore:
+    post:
+      summary: Restore a backup (ADMIN)
+      description: Requires a JSON body with confirmed=true; replacement runs as one transaction.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreConfirmation'
+      responses:
+        '200':
+          description: Restore completed
+        '400':
+          description: Confirmation missing or archive invalid
+        '404':
+          description: Backup not found
+  /api/v1/admin/certificates:
+    get:
+      summary: List registered certificate metadata (ADMIN)
+      description: Certificate PEM bodies and private keys are never returned.
+      responses:
+        '200':
+          description: Certificate inventory, including expiry and revocation timestamps
+    post:
+      summary: Register an X.509 server or device certificate (ADMIN)
+      description: Accepts public certificate PEM only; private key material is rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateRegistrationRequest'
+      responses:
+        '201':
+          description: Registered certificate metadata
+        '400':
+          description: Invalid/expired certificate or private key detected
+        '409':
+          description: Certificate already registered
+  /api/v1/admin/certificates/{id}/revoke:
+    post:
+      summary: Revoke a registered certificate (ADMIN)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Revoked certificate metadata
+        '404':
+          description: Certificate not found
+  /api/v1/devices/{id}/rotate-key:
+    post:
+      summary: Rotate a device key and reactivate the device (ADMIN)
+      description: The new key is returned once; only its hash is stored.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: New one-time device key
+        '403':
+          description: Administrator required
+        '404':
+          description: Device not found
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        displayName:
+          type: string
+      required:
+      - email
+      - password
+      - displayName
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+      - email
+      - password
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+    RoleRequest:
+      type: object
+      properties:
+        role:
+          type: string
+      required:
+      - role
+    Place:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+      required:
+      - name
+    SampleType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        minTemperature:
+          type: number
+        maxTemperature:
+          type: number
+        minHumidity:
+          type: number
+        maxHumidity:
+          type: number
+      required:
+      - name
+    Batch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        originPlaceId:
+          type: string
+          format: uuid
+        initialMassG:
+          type: number
+        lossTolerance:
+          type: number
+          description: Relative loss fraction; defaults to the system setting when omitted.
+        collectedOn:
+          type: string
+          format: date
+      required:
+      - code
+      - originPlaceId
+      - initialMassG
+      - collectedOn
+    SampleRequest:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        batchId:
+          type: string
+          format: uuid
+        sampleTypeId:
+          type: string
+          format: uuid
+        description:
+          type: string
+      required:
+      - code
+      - name
+      - batchId
+      - sampleTypeId
+    SampleUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        version:
+          type: integer
+      required:
+      - name
+      - version
+    Sample:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        batchId:
+          type: string
+          format: uuid
+        sampleTypeId:
+          type: string
+          format: uuid
+        state:
+          type: string
+        tagCode:
+          type: string
+        description:
+          type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    TagRequest:
+      type: object
+      properties:
+        tagCode:
+          type: string
+      required:
+      - tagCode
+    OperationRequest:
+      type: object
+      properties:
+        type:
+          type: string
+        note:
+          type: string
+      required:
+      - type
+    Operation:
+      type: object
+      properties:
+        type:
+          type: string
+        note:
+          type: string
+        userName:
+          type: string
+        performedAt:
+          type: string
+          format: date-time
+    DeviceRequest:
+      type: object
+      properties:
+        serial:
+          type: string
+        name:
+          type: string
+      required:
+      - serial
+      - name
+    DeviceResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        serial:
+          type: string
+        key:
+          type: string
+    MeasurementRequest:
+      type: object
+      properties:
+        packetId:
+          type: string
+          format: uuid
+        tagCode:
+          type: string
+        massG:
+          type: number
+        temperatureC:
+          type: number
+        humidityPct:
+          type: number
+        measuredAt:
+          type: string
+          format: date-time
+      required:
+      - packetId
+      - tagCode
+      - massG
+      - measuredAt
+    Measurement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        massG:
+          type: number
+        temperatureC:
+          type: number
+        humidityPct:
+          type: number
+        measuredAt:
+          type: string
+          format: date-time
+    BatchBalance:
+      type: object
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        complete:
+          type: boolean
+        measuredSamples:
+          type: integer
+        unmeasuredSamples:
+          type: integer
+        initialMassG:
+          type: number
+        measuredMassG:
+          type: number
+        deltaG:
+          type: number
+          nullable: true
+        allowedDeltaG:
+          type: number
+        discrepancy:
+          type: boolean
+        explanation:
+          type: string
+          nullable: true
+        explanationRecordedAt:
+          type: string
+          format: date-time
+          nullable: true
+    BatchExplanationRequest:
+      type: object
+      required: [explanation]
+      properties:
+        explanation:
+          type: string
+          maxLength: 2000
+    MoistureRequest:
+      type: object
+      required: [wetMassG, dryMassG]
+      properties:
+        wetMassG:
+          type: number
+          exclusiveMinimum: 0
+        dryMassG:
+          type: number
+          minimum: 0
+    DryMassRequest:
+      type: object
+      required: [wetMassG, moisturePct]
+      properties:
+        wetMassG:
+          type: number
+          exclusiveMinimum: 0
+        moisturePct:
+          type: number
+          minimum: 0
+          maximum: 100
+    MoistureRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sampleId:
+          type: string
+          format: uuid
+        wetMassG:
+          type: number
+        dryMassG:
+          type: number
+        moisturePct:
+          type: number
+        recordedBy:
+          type: string
+          format: uuid
+        recordedAt:
+          type: string
+          format: date-time
+    SampleComparison:
+      type: object
+      description: Absolute differences are null if either sample lacks the corresponding value.
+      properties:
+        first:
+          $ref: '#/components/schemas/SampleMetrics'
+        second:
+          $ref: '#/components/schemas/SampleMetrics'
+        massDifferenceG:
+          type: number
+          nullable: true
+        moistureDifferencePct:
+          type: number
+          nullable: true
+        temperatureDifferenceC:
+          type: number
+          nullable: true
+        humidityDifferencePct:
+          type: number
+          nullable: true
+    SampleMetrics:
+      type: object
+      properties:
+        sampleId:
+          type: string
+          format: uuid
+        latestMassG:
+          type: number
+          nullable: true
+        measuredAt:
+          type: string
+          format: date-time
+          nullable: true
+        latestMoisturePct:
+          type: number
+          nullable: true
+        latestTemperatureC:
+          type: number
+          nullable: true
+        latestHumidityPct:
+          type: number
+          nullable: true
+        storageViolationSeconds:
+          type: integer
+    StorageViolation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sampleId:
+          type: string
+          format: uuid
+        dimension:
+          type: string
+          enum: [TEMPERATURE, HUMIDITY]
+        startedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+        durationSeconds:
+          type: integer
+        ongoing:
+          type: boolean
+        minimumValue:
+          type: number
+          nullable: true
+        maximumValue:
+          type: number
+          nullable: true
+    MeasurementAggregate:
+      type: object
+      properties:
+        sampleId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Null for the corresponding batch total.
+        batchId:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        count:
+          type: integer
+        massMinG:
+          type: number
+        massMaxG:
+          type: number
+        massAverageG:
+          type: number
+        temperatureMinC:
+          type: number
+          nullable: true
+        temperatureMaxC:
+          type: number
+          nullable: true
+        temperatureAverageC:
+          type: number
+          nullable: true
+        humidityMinPct:
+          type: number
+          nullable: true
+        humidityMaxPct:
+          type: number
+          nullable: true
+        humidityAveragePct:
+          type: number
+          nullable: true
+    SystemSettings:
+      type: object
+      properties:
+        defaultLossTolerance:
+          type: number
+          description: Relative fraction; 0.01 means one percent.
+        storageViolationDuration:
+          type: string
+          example: PT1H
+        updatedBy:
+          type: string
+          format: uuid
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    SystemSettingsRequest:
+      type: object
+      properties:
+        defaultLossTolerance:
+          type: number
+          minimum: 0
+          maximum: 1
+        storageViolationDuration:
+          type: string
+          example: PT30M
+      minProperties: 1
+    RestoreConfirmation:
+      type: object
+      required: [confirmed]
+      properties:
+        confirmed:
+          type: boolean
+          enum: [true]
+    CertificateRegistrationRequest:
+      type: object
+      required: [type, certificatePem]
+      properties:
+        type:
+          type: string
+          enum: [SERVER, DEVICE]
+        certificatePem:
+          type: string
+          description: Public X.509 certificate PEM only; private key material is rejected.
+    CertificateResponse:
+      type: object
+      description: Certificate metadata only; PEM and private keys are never returned.
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [SERVER, DEVICE]
+        subject:
+          type: string
+        serialNumber:
+          type: string
+        fingerprintSha256:
+          type: string
+        validFrom:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        registeredAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          format: date-time
+          nullable: true
+        revoked:
+          type: boolean
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        actorId:
+          type: string
+          format: uuid
+          nullable: true
+        actorRole:
+          type: string
+          nullable: true
+        action:
+          type: string
+        resourcePath:
+          type: string
+        httpStatus:
+          type: integer
+        requestId:
+          type: string
+          nullable: true
+        occurredAt:
+          type: string
+          format: date-time
+    Backup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+          format: uuid
+    RestoreResult:
+      type: object
+      properties:
+        restoredSamples:
+          type: integer
+        restoredMeasurements:
+          type: integer
+        devicesCreatedDisabled:
+          type: integer
+    DataArchive:
+      type: object
+      description: Versioned archive. Password hashes and device keys are omitted; users are identity references only.
+      required: [version, exportedAt, users, originPlaces, sampleTypes, batches, samples, operations, devices, measurements, moistureRecords, batchReviews, storageViolations, certificates, auditLogs, settings]
+      properties:
+        version:
+          type: integer
+        exportedAt:
+          type: string
+          format: date-time
+        users:
+          type: array
+          items:
+            type: object
+        originPlaces:
+          type: array
+          items:
+            type: object
+        sampleTypes:
+          type: array
+          items:
+            type: object
+        batches:
+          type: array
+          items:
+            type: object
+        samples:
+          type: array
+          items:
+            type: object
+        operations:
+          type: array
+          items:
+            type: object
+        devices:
+          type: array
+          items:
+            type: object
+        measurements:
+          type: array
+          items:
+            type: object
+        moistureRecords:
+          type: array
+          items:
+            type: object
+        batchReviews:
+          type: array
+          items:
+            type: object
+        storageViolations:
+          type: array
+          items:
+            type: object
+        certificates:
+          type: array
+          items:
+            type: object
+        auditLogs:
+          type: array
+          items:
+            type: object
+        settings:
+          type: object
+          additionalProperties:
+            type: string
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+    Page:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sample'
+        page:
+          type: object
+          properties:
+            size:
+              type: integer
+            number:
+              type: integer
+            totalElements:
+              type: integer
+            totalPages:
+              type: integer
